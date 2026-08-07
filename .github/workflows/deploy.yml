@@ -43,7 +43,13 @@ jobs:
       - name: Guard against wrong base path
         run: |
           grep -q '/monento/assets/' dist/index.html \
-            || (echo '::error::dist/index.html لا يشير إلى /monento/ — base خاطئ' && exit 1)
+            || { echo "::error::dist/index.html لا يشير إلى /monento/ — base خاطئ"; exit 1; }
+
+      - name: Verify SEO files reached dist
+        run: |
+          test -f dist/robots.txt  || { echo "::error::robots.txt missing from dist"; exit 1; }
+          test -f dist/sitemap.xml || { echo "::error::sitemap.xml missing from dist"; exit 1; }
+          test -f dist/index.html  || { echo "::error::index.html missing from dist"; exit 1; }
 
       - name: Add .nojekyll
         run: touch dist/.nojekyll

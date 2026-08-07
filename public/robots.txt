@@ -1,0 +1,30 @@
+# ---------------------------------------------------------------------------
+#  MOMENTO — Casa Watch Boutique
+#  https://noureddinelmobaraki-web.github.io/monento/
+# ---------------------------------------------------------------------------
+
+User-agent: *
+Allow: /
+
+# Client-rendered single page application: the HTML body is empty until the
+# JavaScript bundle runs. Blocking the bundle makes Google index a blank
+# page. Never disallow this path.
+Allow: /monento/assets/
+
+# Build by-products, never content.
+Disallow: /*.map$
+
+# Watch photography is served from cdn.jsdelivr.net, a third-party origin.
+# This file has no authority there, so no image rules are declared here.
+
+# Polite pacing for the crawlers that honour it. Google ignores this line.
+User-agent: AhrefsBot
+Crawl-delay: 10
+
+User-agent: SemrushBot
+Crawl-delay: 10
+
+User-agent: MJ12bot
+Crawl-delay: 20
+
+Sitemap: https://noureddinelmobaraki-web.github.io/monento/sitemap.xml

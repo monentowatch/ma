@@ -1,36 +1,57 @@
-# النشر (Deployment)
+# النشر — MOMENTO
 
 **الرابط الإنتاجي:** https://noureddinelmobaraki-web.github.io/monento/
+**المستودع:** https://github.com/noureddinelmobaraki-web/monento
 
-## اسم المستودع مقابل العلامة التجارية
-اسم المستودع على GitHub هو `monento` (بحرف n)، بينما اسم العلامة التجارية هو `MOMENTO` (بحرف m).
-المسار الأساسي (`base`) في `vite.config.ts` يجب أن يطابق اسم المستودع حرفياً `/monento/` لكي تعمل روابط الأصول (assets) بشكل صحيح على GitHub Pages.
+## ⚙️ مسار القاعدة (`base`)
 
-## الأسرار والمتغيرات
-لا يتطلب التطبيق أي أسرار أو متغيرات بيئة (Environment Variables) للعمل، ولا يحتوي على اتصالات قواعد بيانات أو مفاتيح API خاصة.
-جميع استدعاءات البيانات والصور تتم بشكل ثابت من مصادر عامة.
+قيمة واحدة تحكم كل شيء: `/monento/` — وهي تطابق اسم المستودع حرفياً.
 
-## خطوات البناء المحلي
+| الملف | الموضع |
+| --- | --- |
+| `vite.config.ts` | القيمة الافتراضية لـ `base` |
+| `.github/workflows/deploy.yml` | `VITE_BASE_PATH` + خطوة الحارس |
+| `.github/workflows/quality.yml` | `VITE_BASE_PATH` |
+| `playwright.config.ts` | `baseURL` و `url` |
+
+إن غيّرت اسم المستودع، **غيّر الأربعة معاً**. خطوة الحارس تجعل CI يفشل فوراً إن اختلفت إحداها.
+
+## 🚀 خطوات النشر
+
+1. `Settings ← Pages ← Source = GitHub Actions` — **خطوة يدوية إجبارية مرة واحدة.**
+2. ادفع إلى `main`. يعمل `deploy.yml` تلقائياً.
+3. تابع التقدم في تبويب **Actions**.
+
+لا يحتاج هذا المشروع أي سر (secret).
+
+## 🌐 معمارية الصور
+
+الـ351 صورة ليست في هذا المستودع. تُحمَّل من:
+
+- `https://cdn.jsdelivr.net/gh/noureddinelmobaraki-web/nl-audio-cdn@main/watch`
+- واحتياطياً من `raw.githubusercontent.com`
+
+إضافةً إلى ذلك، `index.html` يحمّل صورتي البوابة من `noureddinelmobaraki-web.github.io/nl-audio-cdn/`.
+
+> ⚠️ **يجب أن يبقى مستودع `nl-audio-cdn` عاماً وصفحاته (Pages) مفعّلة.**
+> حذفه أو جعله خاصاً يكسر كل صور المتجر.
+
+## 🧪 البناء محلياً
 
 ```bash
-# تثبيت الاعتماديات
-npm install
-
-# فحص الأكواد واختبارها
-npm run lint
-npm test
-
-# البناء
-npm run build
-
-# معاينة البناء
-npm run preview
+npm ci
+VITE_BASE_PATH=/monento/ npm run build
+npm run preview -- --port 4173
 ```
 
-## جدول الأعطال
+ثم افتح `http://localhost:4173/monento/`.
 
-| العطل | السبب المحتمل | الحل |
+## 🧯 حل المشكلات
+
+| العرض | السبب المحتمل | الحل |
 |---|---|---|
-| صفحة بيضاء | مسار `base` غير صحيح | تأكد أن `base` هو `/monento/` في `vite.config.ts` |
-| صور مفقودة | خطأ في روابط الـ CDN | تحقق من المستودع `nl-audio-cdn` وتأكد من وجود الصور وتوفر jsDelivr |
-| 404 عند تحديث الصفحة | غياب توجيه SPA | تأكد من استخدام التنقل الداخلي (Router) دون تغيير الرابط الفعلي (مثل الوضع الحالي) |
+| صفحة بيضاء | `base` لا يطابق مسار النشر | وحّد المواضع الأربعة |
+| `process is not defined` | حُذف `define` من `vite.config.ts` | أعده — `watches.ts:133,170` يحتاجانه |
+| الصور لا تظهر | `nl-audio-cdn` خاص أو محذوف | أعده عاماً |
+| `Failed to create deployment (404)` | مصدر Pages غير مضبوط | نفّذ الخطوة 1 |
+| اختبارات e2e تفشل | `playwright.config.ts` لا يطابق `base` | وحّدهما |

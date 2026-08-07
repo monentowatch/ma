@@ -5,7 +5,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(({ mode }) => {
   return {
-    // GitHub Pages project site. اسم المستودع monento وليس momento.
+    // GitHub Pages. القيمة تطابق اسم المستودع حرفياً. راجع DEPLOYMENT.md.
     base: process.env.VITE_BASE_PATH ?? '/monento/',
     // src/data/watches.ts:133,170 يقرأ process.env.NODE_ENV في المتصفح.
     define: { 'process.env.NODE_ENV': JSON.stringify(mode) },
