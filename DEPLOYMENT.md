@@ -5,7 +5,9 @@
 
 ## ⚙️ مسار القاعدة (`base`)
 
-قيمة واحدة تحكم كل شيء: `/monento/` — وهي تطابق اسم المستودع حرفياً.
+قيمة واحدة تحكم كل شيء: `/monento/`
+
+تظهر في أربعة مواضع يجب أن تبقى متطابقة دائماً:
 
 | الملف | الموضع |
 | --- | --- |
@@ -14,11 +16,11 @@
 | `.github/workflows/quality.yml` | `VITE_BASE_PATH` |
 | `playwright.config.ts` | `baseURL` و `url` |
 
-إن غيّرت اسم المستودع، **غيّر الأربعة معاً**. خطوة الحارس تجعل CI يفشل فوراً إن اختلفت إحداها.
+إن غيّرت اسم المستودع، **غيّر الأربعة معاً**. خطوة الحارس تقارن ناتج البناء الفعلي بـ `/monento/` فتفشل فوراً عند أي اختلاف.
 
 ## 🚀 خطوات النشر
 
-1. `Settings ← Pages ← Source = GitHub Actions` — **خطوة يدوية إجبارية مرة واحدة.**
+1. `Settings ← Pages ← Source = GitHub Actions` — **خطوة يدوية إجبارية مرة واحدة، قبل أول دفع.** بدونها يفشل النشر بـ `Failed to create deployment (404)`.
 2. ادفع إلى `main`. يعمل `deploy.yml` تلقائياً.
 3. تابع التقدم في تبويب **Actions**.
 
@@ -39,7 +41,9 @@
 ## 🧪 البناء محلياً
 
 ```bash
-npm ci
+npm ci --no-audit --no-fund
+npm run lint
+npm test
 VITE_BASE_PATH=/monento/ npm run build
 npm run preview -- --port 4173
 ```
@@ -50,7 +54,8 @@ npm run preview -- --port 4173
 
 | العرض | السبب المحتمل | الحل |
 |---|---|---|
-| صفحة بيضاء | `base` لا يطابق مسار النشر | وحّد المواضع الأربعة |
+| فشل `Type check` في CI | `vite.config.ts` يعلن `test:` بلا إشارة أنواع Vitest | أبقِ السطر `/// <reference types="vitest/config" />` في أعلى الملف |
+| صفحة بيضاء | `base` لا يطابق مسار النشر | وحّد المواضع الأربعة أعلاه |
 | `process is not defined` | حُذف `define` من `vite.config.ts` | أعده — `watches.ts:133,170` يحتاجانه |
 | الصور لا تظهر | `nl-audio-cdn` خاص أو محذوف | أعده عاماً |
 | `Failed to create deployment (404)` | مصدر Pages غير مضبوط | نفّذ الخطوة 1 |

@@ -42,7 +42,7 @@ jobs:
 
       - name: Guard against wrong base path
         run: |
-          grep -q '/monento/assets/' dist/index.html \
+          grep -q 'src="/monento/assets/' dist/index.html \
             || { echo "::error::dist/index.html لا يشير إلى /monento/ — base خاطئ"; exit 1; }
 
       - name: Verify SEO files reached dist

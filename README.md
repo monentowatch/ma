@@ -1,7 +1,7 @@
 # ⌚ MOMENTO — Casa Watch Boutique
 ### <sub>متجر ساعات فاخرة — الدار البيضاء، المغرب</sub>
 
-![Deploy](https://github.com/noureddinelmobaraki-web/monento/actions/workflows/deploy.yml/badge.svg)
+[![Deploy](https://github.com/noureddinelmobaraki-web/monento/actions/workflows/deploy.yml/badge.svg)](https://github.com/noureddinelmobaraki-web/monento/actions/workflows/deploy.yml)
 ![License](https://img.shields.io/badge/license-UNLICENSED-blue.svg)
 ![Node](https://img.shields.io/badge/node-%3E%3D20-green.svg)
 
