@@ -51,9 +51,41 @@ export const WatchDetailPage: React.FC<WatchDetailPageProps> = ({
     }
   };
 
+  const scrollToImage = (index: number) => {
+    if (!scrollContainerRef.current) return;
+    const width = scrollContainerRef.current.clientWidth;
+    scrollContainerRef.current.scrollTo({
+      left: index * width,
+      behavior: 'smooth',
+    });
+    setActiveImageIndex(index);
+  };
+
+  const prevImage = () => {
+    const newIndex = activeImageIndex === 0 ? totalImages - 1 : activeImageIndex - 1;
+    scrollToImage(newIndex);
+  };
+
+  const nextImage = () => {
+    const newIndex = activeImageIndex === totalImages - 1 ? 0 : activeImageIndex + 1;
+    scrollToImage(newIndex);
+  };
+
   const handleAcquire = (e?: React.MouseEvent) => {
     e?.stopPropagation();
     onAddToCart(watch, undefined, undefined, activeImageIndex + 1);
+  };
+
+  const handleDirectWhatsApp = () => {
+    const msg = createSingleWatchWhatsAppMessage(
+      watch.name,
+      watch.price,
+      watch.referenceNumber,
+      undefined,
+      undefined,
+      activeImageIndex + 1
+    );
+    window.open(formatWhatsAppLink(msg), '_blank');
   };
 
   // Keyboard navigation for ← / →
@@ -68,7 +100,7 @@ export const WatchDetailPage: React.FC<WatchDetailPageProps> = ({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [totalImages]);
+  }, [totalImages, activeImageIndex]);
 
   return (
     <div className="min-h-screen bg-[#FCFBF9] text-[#221F1B] pb-28 sm:pb-16 relative w-full overflow-x-hidden font-sans">
@@ -125,15 +157,55 @@ export const WatchDetailPage: React.FC<WatchDetailPageProps> = ({
               </div>
 
               {totalImages > 1 && (
-                <div className="absolute bottom-3 right-3 z-10 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-bold text-white tracking-wider pointer-events-none">
-                  {activeImageIndex + 1} / {totalImages}
-                </div>
+                <>
+                  <button
+                    onClick={prevImage}
+                    aria-label="Previous image"
+                    className="absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-white/80 hover:bg-white text-[#221F1B] p-2 rounded-full shadow-md transition-opacity duration-200 focus:outline-none"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={nextImage}
+                    aria-label="Next image"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-white/80 hover:bg-white text-[#221F1B] p-2 rounded-full shadow-md transition-opacity duration-200 focus:outline-none"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                  <div className="absolute bottom-3 right-3 z-10 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-bold text-white tracking-wider pointer-events-none">
+                    {activeImageIndex + 1} / {totalImages}
+                  </div>
+                </>
               )}
             </div>
 
-
-
-
+            {/* Thumbnail selector */}
+            {totalImages > 1 && (
+              <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+                {watch.images.map((img, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => scrollToImage(idx)}
+                    className={`relative w-14 h-14 rounded-lg overflow-hidden border-2 transition-all flex-shrink-0 ${
+                      activeImageIndex === idx ? 'border-[#B8934A] shadow-sm' : 'border-transparent opacity-70 hover:opacity-100'
+                    }`}
+                  >
+                    <img
+                      src={img}
+                      alt={`Thumbnail ${idx + 1}`}
+                      className="w-full h-full object-cover"
+                      referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        const fallback = watch.imageFallbacks[idx] || watch.imageFallbacks[0];
+                        if (fallback && e.currentTarget.src !== fallback) {
+                          e.currentTarget.src = fallback;
+                        }
+                      }}
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </motion.div>
 
           {/* Right Column: Title, Price & Order Buttons */}
